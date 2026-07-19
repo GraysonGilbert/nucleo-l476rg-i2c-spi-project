@@ -34,49 +34,67 @@ message("Build type: " ${CMAKE_BUILD_TYPE})
 # Enable CMake support for ASM and C languages
 enable_language(C CXX ASM)
 
-# Create an executable object type
-add_executable(${CMAKE_PROJECT_NAME})
+# --- Unit Testing Configuration ---
+# Create an option to toggle testing on and off. Default is OFF.
+option(BUILD_TESTING "Build unit tests (Run on Host PC)" OFF)
 
-# Add STM32CubeMX generated sources
-add_subdirectory(cmake/stm32cubemx)
+if(BUILD_TESTING)
 
-# Link directories setup
-target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined library search paths
-)
+    message("--- BUILDING FOR HOST (PC TESTS) ---")
+    # This tells CMake to look in the Test folder for another CMakeLists.txt
+    add_subdirectory(Test)
 
-# Add sources to executable
-target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user sources here
-    Core/Src/app_main.cpp
-    Core/Src/led.cpp
-    Hardware/I2C/i2c_bus.cpp
-    Hardware/Displays/is31fl3731.cpp
-    Hardware/SPI/spi_bus.cpp
-    Hardware/Sensors/bmi160.cpp
-)
+else()
 
-# Add include paths
-target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined include paths
-    Core/Inc
-    Hardware/Displays
-    Hardware/I2C
-    Hardware/SPI
-    Hardware/Sensors
-)
+    message("--- BUILDING FOR TARGET (STM32 FIRMWARE) ---")
 
-# Add project symbols (macros)
-target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined symbols
-)
+    # Create an executable object type
+    add_executable(${CMAKE_PROJECT_NAME})
 
-# Remove wrong libob.a library dependency when using cpp files
-list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
+    # Add STM32CubeMX generated sources
+    add_subdirectory(cmake/stm32cubemx)
 
-# Add linked libraries
-target_link_libraries(${CMAKE_PROJECT_NAME}
-    stm32cubemx
+    # Link directories setup
+    target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
+        # Add user defined library search paths
+    )
 
-    # Add user defined libraries
-)
+    # Add sources to executable
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+        # Add user sources here
+        Core/Src/app_main.cpp
+        Core/Src/led.cpp
+        Hardware/I2C/i2c_bus.cpp
+        Hardware/Displays/is31fl3731.cpp
+        Hardware/SPI/spi_bus.cpp
+        Hardware/Sensors/bmi160.cpp
+    )
+
+    # Add include paths
+    target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+        # Add user defined include paths
+        Core/Inc
+        Hardware/Displays
+        Hardware/I2C
+        Hardware/SPI
+        Hardware/Sensors
+        Hardware/Interfaces
+    )
+
+    # Add project symbols (macros)
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
+        # Add user defined symbols
+    )
+
+    # Remove wrong libob.a library dependency when using cpp files
+    list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
+
+    # Add linked libraries
+    target_link_libraries(${CMAKE_PROJECT_NAME}
+        stm32cubemx
+
+        # Add user defined libraries
+    )
+
+endif()
+
