@@ -52,6 +52,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/led.cpp
     Hardware/I2C/i2c_bus.cpp
     Hardware/Displays/is31fl3731.cpp
+    Hardware/SPI/spi_bus.cpp
+    Hardware/Sensors/bmi160.cpp
 )
 
 # Add include paths
@@ -60,6 +62,8 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Inc
     Hardware/Displays
     Hardware/I2C
+    Hardware/SPI
+    Hardware/Sensors
 )
 
 # Add project symbols (macros)
